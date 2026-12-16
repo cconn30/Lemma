@@ -12,6 +12,8 @@ Lemma looks and works like Preview, so there is nothing new to learn. What it ad
 
 Lemma needs **macOS 26 or later on a Mac with Apple silicon**. There are two ways to get it.
 
+> **Intel Macs / macOS 15 (this branch, `intel-macos15`):** builds with the Command Line Tools' Swift 6.0+ and the macOS 15 SDK, runs natively on x86_64 (tested on a 2019 MacBook Pro, Core i9, macOS 15.7). On macOS 15 the Liquid Glass hint capsule and "Done" buttons fall back to a blur and an accent-coloured push button; built with Xcode 26 on macOS 26 they are Liquid Glass as before. Use **Build it yourself** below: the downloadable release is Apple silicon only.
+
 ### Download
 
 1. Download `Lemma-1.0.zip` from the [latest release](https://github.com/LinZihong/Lemma/releases/latest), unzip it and move **Lemma** to your Applications folder.

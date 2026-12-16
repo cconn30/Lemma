@@ -572,11 +572,11 @@ final class OverlayHost: NSView {
 
 // MARK: - Glass hint
 
-/// A small floating glass capsule with a line of guidance.
-final class GlassHint: NSGlassEffectView {
+/// A small floating glass capsule with a line of guidance. On macOS 26 the capsule is
+/// Liquid Glass; on earlier systems (and Intel Macs on macOS 15) it is a HUD-style blur.
+final class GlassHint: NSView {
     init(text: String) {
         super.init(frame: .zero)
-        cornerRadius = 16   // a capsule: the hint is about 32 pt tall
         let label = NSTextField(labelWithString: text)
         label.font = .systemFont(ofSize: 12, weight: .medium)
         label.textColor = .labelColor
@@ -589,7 +589,42 @@ final class GlassHint: NSGlassEffectView {
             label.topAnchor.constraint(equalTo: holder.topAnchor, constant: 7),
             label.bottomAnchor.constraint(equalTo: holder.bottomAnchor, constant: -7),
         ])
-        contentView = holder
+        let background = GlassHint.makeBackground(cornerRadius: 16, content: holder)   // a capsule: about 32 pt tall
+        background.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(background)
+        NSLayoutConstraint.activate([
+            background.leadingAnchor.constraint(equalTo: leadingAnchor),
+            background.trailingAnchor.constraint(equalTo: trailingAnchor),
+            background.topAnchor.constraint(equalTo: topAnchor),
+            background.bottomAnchor.constraint(equalTo: bottomAnchor),
+        ])
+    }
+
+    private static func makeBackground(cornerRadius: CGFloat, content: NSView) -> NSView {
+        #if compiler(>=6.2)
+        if #available(macOS 26, *) {
+            let glass = NSGlassEffectView()
+            glass.cornerRadius = cornerRadius
+            glass.contentView = content
+            return glass
+        }
+        #endif
+        let blur = NSVisualEffectView()
+        blur.material = .popover
+        blur.blendingMode = .withinWindow
+        blur.state = .active
+        blur.wantsLayer = true
+        blur.layer?.cornerRadius = cornerRadius
+        blur.layer?.masksToBounds = true
+        content.translatesAutoresizingMaskIntoConstraints = false
+        blur.addSubview(content)
+        NSLayoutConstraint.activate([
+            content.leadingAnchor.constraint(equalTo: blur.leadingAnchor),
+            content.trailingAnchor.constraint(equalTo: blur.trailingAnchor),
+            content.topAnchor.constraint(equalTo: blur.topAnchor),
+            content.bottomAnchor.constraint(equalTo: blur.bottomAnchor),
+        ])
+        return blur
     }
 
     required init?(coder: NSCoder) { fatalError() }
@@ -761,5 +796,23 @@ enum PDFContextMenu {
             if it.isSeparatorItem { if last { menu.removeItem(it) } else { last = true } } else { last = false }
         }
         while let it = menu.items.last, it.isSeparatorItem { menu.removeItem(it) }
+    }
+}
+
+// MARK: - Prominent button
+
+extension NSButton {
+    /// The prominent "Done" style: a tinted Liquid Glass button on macOS 26,
+    /// an accent-coloured push button on earlier systems.
+    func makeProminentDone() {
+        #if compiler(>=6.2)
+        if #available(macOS 26, *) {
+            bezelStyle = .glass
+            tintProminence = .primary
+            return
+        }
+        #endif
+        bezelStyle = .push
+        bezelColor = .controlAccentColor
     }
 }

@@ -526,9 +526,8 @@ final class CommentEditor: NSView, NSTextViewDelegate {
         hint.font = .systemFont(ofSize: 11, weight: .medium)
         hint.textColor = .tertiaryLabelColor
         let done = NSButton(title: "Done", target: self, action: #selector(doneClicked))
-        done.bezelStyle = .glass
+        done.makeProminentDone()
         done.controlSize = .small
-        done.tintProminence = .primary
         done.refusesFirstResponder = true
         done.toolTip = "Finish (⌘↩ or Esc). ⌘. discards this edit."
         footer.setViews([colors, NSView(), hint, done], in: .leading)

@@ -869,8 +869,7 @@ final class PaperMacrosEditor: NSViewController {
         scroll.hasVerticalScroller = true
         scroll.borderType = .bezelBorder
         let done = NSButton(title: "Done", target: self, action: #selector(done))
-        done.bezelStyle = .glass
-        done.tintProminence = .primary
+        done.makeProminentDone()
         done.keyEquivalent = "\r"
         done.keyEquivalentModifierMask = .command
         let footer = NSStackView(views: [NSView(), done])

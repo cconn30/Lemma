@@ -166,7 +166,7 @@ enum SelfTest {
                         sub.cacheDisplay(in: sub.bounds, to: srep)
                         var r = sub.convert(sub.bounds, to: view)
                         if flip { r = CGRect(x: r.minX, y: view.bounds.height - r.maxY, width: r.width, height: r.height) }
-                        if sub is NSGlassEffectView {
+                        if sub is GlassHint {
                             let path = CGPath(roundedRect: r, cornerWidth: 16, cornerHeight: 16, transform: nil)
                             ctx.addPath(path); ctx.setFillColor(NSColor(white: 0.97, alpha: 0.92).cgColor); ctx.fillPath()
                         }
