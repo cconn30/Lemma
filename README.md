@@ -8,34 +8,66 @@
 
 Lemma looks and works like Preview, so there is nothing new to learn. What it adds is what Preview lacks when you read papers and textbooks: typeset notes, references you can follow, and a memory of where you have been. Your notes stay ordinary PDF annotations, so other readers show them too.
 
+> **This is the Intel / macOS 15 edition of Lemma**, a fork of [LinZihong/Lemma](https://github.com/LinZihong/Lemma) on the `intel-macos15` branch. It runs natively on Intel Macs and on macOS 15. Every feature of the original is here. The only difference is cosmetic: on macOS 15 the hint bubble and the "Done" buttons are drawn in the standard macOS style, because Liquid Glass first appeared in macOS 26.
+
 ## Install
 
-Lemma needs **macOS 26 or later on a Mac with Apple silicon**. There are two ways to get it.
+### Requirements
 
-> **Intel Macs / macOS 15 (this branch, `intel-macos15`):** builds with the Command Line Tools' Swift 6.0+ and the macOS 15 SDK, runs natively on x86_64 (tested on a 2019 MacBook Pro, Core i9, macOS 15.7). On macOS 15 the Liquid Glass hint capsule and "Done" buttons fall back to a blur and an accent-coloured push button; built with Xcode 26 on macOS 26 they are Liquid Glass as before. Use **Build it yourself** below: the downloadable release is Apple silicon only.
+| | |
+|---|---|
+| **Mac** | Intel (x86_64) or Apple silicon |
+| **macOS** | 15 Sequoia or later |
+| **Tools** | Apple's Command Line Tools (Swift 6.0 or later), or Xcode 16 or later |
+| **Tested on** | 2019 MacBook Pro 16″, Intel Core i9-9880H, macOS 15.7 |
 
-### Download
+The downloadable release on the original project is built for **Apple silicon and macOS 26 only**, so it will not open on an Intel Mac. On an Intel Mac, build Lemma yourself as described below. It takes a couple of minutes, and a copy you build yourself opens without any security warning.
 
-1. Download `Lemma-1.0.zip` from the [latest release](https://github.com/LinZihong/Lemma/releases/latest), unzip it and move **Lemma** to your Applications folder.
-2. Open it. This build is not yet notarized by Apple, so the first time macOS says it cannot verify Lemma: click **Done**.
-3. Open **System Settings › Privacy & Security**, scroll down to the message about Lemma and click **Open Anyway**, then confirm.
+### 1. Install Apple's command line tools (once)
 
-You only do this once; after that Lemma opens like any other app.
-
-### Build it yourself
-
-A copy you build on your own Mac opens without any warning. You need Xcode, or Apple's much smaller command line tools: run `xcode-select --install` in Terminal if you have neither. Then:
+If you don't have Xcode, open Terminal and run:
 
 ```sh
-git clone https://github.com/LinZihong/Lemma.git
+xcode-select --install
+```
+
+then click **Install** in the window that appears. To check that Swift is ready, run `swift --version`: it should say 6.0 or later.
+
+### 2. Build and install Lemma
+
+```sh
+git clone -b intel-macos15 https://github.com/cconn30/Lemma.git
 cd Lemma
 ./build.sh
 mv build.noindex/Lemma.app /Applications/
 ```
 
+`./build.sh` compiles a release build for your Mac's own processor and puts it in `build.noindex/Lemma.app`. The first build takes about a minute on an Intel Core i9.
+
+Then open **Lemma** from Applications, Launchpad or Spotlight. To make it open PDFs by default, select any PDF in Finder, choose **File › Get Info**, set **Open with** to Lemma and click **Change All…**.
+
 Or ask your coding agent (Claude Code, for example):
 
-> Clone https://github.com/LinZihong/Lemma, build it with `./build.sh`, and move `build.noindex/Lemma.app` to my Applications folder.
+> Clone the `intel-macos15` branch of https://github.com/cconn30/Lemma, build it with `./build.sh`, and move `build.noindex/Lemma.app` to my Applications folder.
+
+### Updating
+
+```sh
+cd Lemma
+git pull
+./build.sh
+rm -rf /Applications/Lemma.app && mv build.noindex/Lemma.app /Applications/
+```
+
+### If something goes wrong
+
+- **`swift-tools-version` or "requires macOS 26" errors:** you are on the original `main` branch. Run `git checkout intel-macos15`, then build again.
+- **"xcrun: error: invalid active developer path":** the command line tools are missing. Run `xcode-select --install`.
+- **The build fails for another reason:** `./build.sh` prints the first errors. The full log is in `/tmp/lemma-build.log`.
+
+### On Apple silicon with macOS 26
+
+This branch builds there too. Built with Xcode 26, it uses Liquid Glass as the original does. You can also use the original project's [release download](https://github.com/LinZihong/Lemma/releases/latest).
 
 ---
 
